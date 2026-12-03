@@ -3,7 +3,9 @@ title: IP reputation
 weight: 11
 ---
 
-`IPReputationCheck` flags Tor exit nodes and IPs reported for abuse. It needs an [IP reputation driver](/docs/laravel-suspicious-login-go/v1/advanced-usage/ip-reputation-drivers). With the default null driver it never flags anything. No built-in preset enables it.
+`IPReputationCheck` flags logins from IP addresses with a bad reputation. These include Tor exit nodes and addresses that other sites reported for abuse.
+
+This check needs an [IP reputation driver](/docs/laravel-suspicious-login-go/v1/advanced-usage/ip-reputation-drivers). With the default `NullReputation` driver, it never flags anything. Add the check to your preset as well as selecting a driver.
 
 ## Usage
 
@@ -11,7 +13,7 @@ weight: 11
 suspiciouslogin.IPReputationCheck{Score: 50, MinimumAbuseScore: 50}
 ```
 
-These values reproduce PHP defaults. Selecting a driver doesn't add this check for you.
+Set `Score` to choose how many points the check adds.
 
 ### Customizing the check
 

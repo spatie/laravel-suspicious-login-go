@@ -3,9 +3,9 @@ title: Credential stuffing
 weight: 8
 ---
 
-In a credential stuffing attack, someone takes email addresses and passwords leaked by another site, and tries them on yours. Most fail. The few that work belong to people who reused their password.
+In a credential stuffing attack, someone takes a list of email addresses and passwords leaked by another site, and tries them one after another on yours. Most of them fail. The few that work belong to people who reused their password.
 
-`CredentialStuffingCheck` flags a successful login from an IP address that recently failed on many distinct identifiers. Unknown email addresses count too.
+`CredentialStuffingCheck` recognizes that pattern. It flags a successful login from an IP address that recently failed to log in to many different accounts. Failed attempts on email addresses that don't exist count too.
 
 ## Usage
 
@@ -17,6 +17,6 @@ These are the values used by `DefaultPreset`.
 
 ### Customizing the threshold
 
-Set `Threshold: 10, Minutes: 30` for ten or more identifiers in half an hour. Repeated failures on one identifier count once. The window includes its lower boundary and ends at the current login's timestamp.
+The example flags a login when the IP address failed on 5 or more different accounts in the last 60 minutes. Many failures on the same account don't count, that's what the [failed attempts check](failed-attempts) is for. Set `Threshold: 10, Minutes: 30` for ten or more accounts in half an hour.
 
-If many users share an IP, such as an office network, raise the threshold. The IP must be present. Manual failures need an identifier to contribute meaningfully.
+If many of your users share one IP address, for example because they all work in the same office, raise the threshold.

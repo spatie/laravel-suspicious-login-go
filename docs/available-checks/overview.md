@@ -21,10 +21,10 @@ Checks don't notify or block users themselves. Your [preset](/docs/laravel-suspi
 | [Suspicious user agent](suspicious-user-agent) | No agent, or a script or headless browser | 20 |
 | [IP reputation](ip-reputation) | Tor exit node or reported for abuse | 50 |
 
-These match the PHP checks' default scores. In Go, set fields explicitly when constructing checks. `DefaultPreset()` already supplies scores and options for its seven checks. Country policy, multiple countries, unusual time and IP reputation are opt-in.
+Set fields explicitly when constructing checks. `DefaultPreset()` already supplies scores and options for its seven checks. Country policy, multiple countries, unusual time and IP reputation are opt-in.
 
 ```go
 p.Checks = append(p.Checks, suspiciouslogin.NewDeviceCheck{Score: 40})
 ```
 
-Usually replace an existing check rather than appending the same signal twice. Each check's page lists all options needed to reproduce PHP defaults. For application-specific signals, [create your own check](/docs/laravel-suspicious-login-go/v1/advanced-usage/creating-custom-checks).
+Usually replace an existing check rather than appending the same signal twice. Each check's page lists its other options. For application-specific signals, [create your own check](/docs/laravel-suspicious-login-go/v1/advanced-usage/creating-custom-checks).

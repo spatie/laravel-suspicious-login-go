@@ -58,9 +58,7 @@ account, ok := attempt.User.(*models.User)
 
 The inverse field accepts any model registered in `Morphs`, because applications own their user types. Check its concrete type before using it. Never serialize password or remember-token fields. For attempts without an account, such as unknown failed identifiers, use `UserReference` instead of loading the inverse relationship.
 
-## Upgrading from v0.1.0
-
-Replace `attempt.User()` calls with `attempt.UserReference()`. The name `User` now belongs to the relationship field. `Authenticator.Identify` is optional, and new model-first recording functions accept saved models. Native morph names use the model type, not its table name. Preserve any previously stored discriminator with `MorphName()`, for example `func (User) MorphName() string { return "users" }`. No database schema change is needed.
+Native morph names use the model type, not its table name. To keep existing rows with a different name, define `MorphName()` on your model. For example, `func (User) MorphName() string { return "users" }` keeps the `"users"` alias.
 
 ## Inspecting scores and reasons
 

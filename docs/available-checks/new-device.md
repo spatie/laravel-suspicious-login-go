@@ -5,9 +5,9 @@ weight: 2
 
 `NewDeviceCheck` flags a login with a fingerprint the user has never logged in with before.
 
-A device is recognized by its [fingerprint](/docs/laravel-suspicious-login-go/v1/advanced-usage/device-fingerprints). By default that's a hash of a browser identifier stored in an encrypted cookie. Browser updates don't make a device new, and browsers with identical user agents can be distinguished. Clearing cookies or using private browsing creates a new identity.
+A device is recognized by its [device fingerprint](/docs/laravel-suspicious-login-go/v1/advanced-usage/device-fingerprints). By default that's a hash of a browser identifier stored in an encrypted cookie, so browser updates don't make a device new and browsers with identical user agents can be distinguished. Clearing cookies or using private browsing creates a new identity.
 
-Only earlier successful, unblocked logins count. The first login is never flagged.
+Only earlier logins that were successful and not blocked count. The first login of a user is never flagged.
 
 ## Usage
 

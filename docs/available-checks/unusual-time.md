@@ -3,9 +3,9 @@ title: Unusual time
 weight: 9
 ---
 
-`UnusualTimeCheck` flags an hour at which the user never logs in. Someone who always logs in during office hours probably isn't the one logging in at 3:00.
+`UnusualTimeCheck` flags a login at an hour of the day at which the user never logs in. Someone who always logs in during office hours probably isn't the one logging in at 3:00.
 
-It looks at the last 100 successful, unblocked logins, and only judges after enough history exists. No built-in preset enables this check.
+The check looks at the user's last 100 successful, unblocked logins. It only judges once there are enough of them. With too little history, everything looks unusual. No built-in preset enables this check.
 
 ## Usage
 

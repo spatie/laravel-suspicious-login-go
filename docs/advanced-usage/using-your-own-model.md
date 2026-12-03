@@ -3,7 +3,7 @@ title: Using your own model
 weight: 5
 ---
 
-Go models are structs, not PHP subclasses. Replace `Config.Store` to use your own model, table or persistence layer. This is the equivalent of configuring PHP's login-attempt model.
+By default, the package stores login attempts using `LoginAttempt`. Replace `Config.Store` to use your own model, table or persistence layer.
 
 ```go
 cfg.Store = MyLoginAttemptStore{}

@@ -3,9 +3,9 @@ title: Multiple countries
 weight: 12
 ---
 
-`MultipleCountriesCheck` flags a login when the same user logged in from another country recently. Both countries can be familiar. Unlike [new country](new-country), this detects a change over a short period, not a country never visited.
+`MultipleCountriesCheck` flags a login when the same user also logged in from another country within the last hour. Both countries can be familiar. Unlike [new country](new-country), this check detects a change of country over a short period, not a country the user has never visited.
 
-The check needs country codes, not coordinates. It passes if the current country is unknown. Earlier failures, blocks, unknown countries and other accounts don't count. The window includes its lower boundary and ends at the current attempt's timestamp.
+This check needs a [geolocation driver](/docs/laravel-suspicious-login-go/v1/advanced-usage/geolocation-drivers) that returns country codes, not coordinates. When the country is unknown, the check passes. Only earlier successful, unblocked logins with a known country count.
 
 ## Usage
 

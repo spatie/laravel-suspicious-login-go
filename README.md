@@ -4,7 +4,9 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-suspicious-login-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-suspicious-login-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-suspicious-login-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-suspicious-login-go)
 
-Assess successful logins using the device, IP address, location and login history. Queue warning mail, block a login, or run your own actions according to its risk score.
+Imagine someone logs in to your account from the other side of the world. If you're travelling, that might be perfectly normal. But if you're sitting at home in Antwerp, it's suspicious. Someone might have gotten hold of your credentials.
+
+We've built this package to notify users about suspicious logins and let you decide what happens next. It checks the device, IP address, location and login history to give each successful login a risk score. Depending on that score, it can email the user, block the login or run your own actions.
 
 ## Support us
 
@@ -63,7 +65,7 @@ if err != nil {
 return web.JSON(map[string]any{"requires_verification": attempt.IsSuspicious()})
 ```
 
-This snippet belongs in a Laravel Go handler, with `go.laravel.com/web` imported and `user` pointing to your saved model after credential validation. It returns the assessment, not a token. Issue credentials only after recording succeeds and your application's verification policy allows it. Identity comes from the model's primary key and morph name. `Authenticator` uses the same defaults without an `Identify` callback. Login history uses native `morph_many` and `morph_to` relationship fields loaded with `model.Load`. See [working with login attempts](https://spatie.be/docs/laravel-suspicious-login-go/v1/basic-usage/working-with-login-attempts) for model declarations and migration notes for v0.1.1.
+This snippet belongs in a Laravel Go handler, with `go.laravel.com/web` imported and `user` pointing to your saved model after credential validation. Issue credentials only after recording succeeds and your application's verification policy allows it. Identity comes from the model's primary key and morph name. See [working with login attempts](https://spatie.be/docs/laravel-suspicious-login-go/v1/basic-usage/working-with-login-attempts) to add login history to your user model.
 
 The default preset notifies medium and high risk logins but never blocks. Location lookups send public IP addresses to ipinfo.io by default. Set `cfg.Geolocation = suspiciouslogin.NullGeolocation{}` to disable new lookups.
 

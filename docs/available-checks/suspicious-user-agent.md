@@ -3,7 +3,7 @@ title: Suspicious user agent
 weight: 10
 ---
 
-`SuspiciousUserAgentCheck` flags logins without a user agent or with one belonging to a script or headless browser. People use Chrome, Safari or Firefox. Scripts use curl, Python requests or headless browsers.
+`SuspiciousUserAgentCheck` flags logins that don't come from a browser a person uses. People log in with Chrome, Safari or Firefox. Scripts log in with curl, Python's requests library or a headless browser.
 
 The shipped patterns are `curl`, `wget`, `python-requests`, `python-urllib`, `go-http-client`, `java/`, `okhttp`, `libwww-perl`, `scrapy`, `headlesschrome`, `phantomjs`, `selenium`, `puppeteer` and `playwright`. Matching is case-insensitive.
 

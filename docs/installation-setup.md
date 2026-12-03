@@ -11,7 +11,7 @@ go get github.com/spatie/laravel-suspicious-login-go@v0.1.1
 
 ## Register the package
 
-Add the package to `laravel.Options.Packages` in `bootstrap/app.go`. Explicit configuration callbacks run after typed environment defaults:
+Add the package to `laravel.Options.Packages` in `bootstrap/app.go`:
 
 ```go
 import (
@@ -47,7 +47,7 @@ func Options() laravel.Options {
 
 `models.User` is your application's user type. `Email` resolves the current recipient, skipping deleted users and empty addresses. Without this callback, `NotifyUserAction` has no recipient and sends nothing.
 
-Native identity defaults to `model.MorphName[models.User]()`, usually `"user"`, not the table name. To keep existing rows that use `"users"`, declare `func (User) MorphName() string { return "users" }` on your model. Keep the same alias in custom stores and email resolvers.
+The user's identity comes from the model's primary key and morph name. Keep the same morph name in custom stores and email resolvers.
 
 ## Create the migration
 
@@ -63,7 +63,7 @@ Run the application's migrations before recording logins:
 go run . migrate
 ```
 
-The package does not automatically register the table. Applications [replacing the model](/docs/laravel-suspicious-login-go/v1/advanced-usage/using-your-own-model) own the replacement schema instead. There is no PHP install command or config-publishing step.
+Applications [replacing the model](/docs/laravel-suspicious-login-go/v1/advanced-usage/using-your-own-model) create their own table instead.
 
 ## Add browser middleware and authentication
 
@@ -114,7 +114,7 @@ These environment settings are read at registration:
 | `SUSPICIOUS_LOGIN_QUEUE` | Empty |
 | `IPINFO_TOKEN` | Empty |
 
-The two threshold environment settings configure the initial default preset. A replacement preset supplies its own values. Invalid thresholds or negative retention and cache durations stop startup. A cache TTL of zero bypasses that per-IP cache. Treat the final configuration as immutable after registration.
+The two threshold environment settings configure the default preset. A replacement preset supplies its own values.
 
 ## Geolocation
 
@@ -126,7 +126,7 @@ To avoid sending IP addresses to an external service:
 cfg.Geolocation = suspiciouslogin.NullGeolocation{}
 ```
 
-Previously cached locations remain until expiry. Set `LocationTTL` to zero or forget the per-IP cache key when you need the change to take effect immediately. See [geolocation drivers](/docs/laravel-suspicious-login-go/v1/advanced-usage/geolocation-drivers).
+Previously cached locations remain until expiry. See [geolocation drivers](/docs/laravel-suspicious-login-go/v1/advanced-usage/geolocation-drivers) for the other available drivers.
 
 ## Pruning old login attempts
 
@@ -139,8 +139,4 @@ s.Call("prune-login-attempts", func(ctx context.Context) error {
 }).Daily()
 ```
 
-`s` is Laravel's `*schedule.Schedule`. Configure the host scheduler as usual. `Prune` deletes attempts at or before the retention cutoff using the configured store. Pruning very aggressively makes known devices and countries unfamiliar again.
-
-## Agent guidance
-
-The repository includes the Spatie Go package skill and version-matched Laravel Go skills under `.agents/skills/`. Read `AGENTS.md` when contributing. PHP's Laravel Boost installation and vendor publishing commands do not apply to Go.
+`s` is Laravel's `*schedule.Schedule`. Configure the host scheduler as usual. You can change how long attempts are kept with `PruneAfterDays`. Keep in mind that the checks compare a login with earlier ones, so pruning very aggressively makes every device look new again.

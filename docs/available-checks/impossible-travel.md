@@ -5,7 +5,7 @@ weight: 5
 
 `ImpossibleTravelCheck` compares a login with the user's previous trusted login that has coordinates. When the user would have had to travel faster than a plane, at least one of the two logins wasn't them.
 
-Antwerp at 9:00 and New York at 19:00 is fine, about 5,900 km in ten hours. New York at 9:30 is not.
+Logging in from Antwerp at 9:00 and from New York at 19:00 is fine. That's about 5,900 km in ten hours. Logging in from New York at 9:30 is not.
 
 The check needs a driver returning coordinates, such as IPInfo, MaxMind or Cloudflare with visitor location headers. Unknown coordinates pass.
 
@@ -23,7 +23,7 @@ These are the values used by `DefaultPreset`. Sixty points is high on purpose, t
 
 ### Customizing the speed
 
-Set `MaxSpeedKMH` to change the maximum speed. Travel exactly at the limit passes. Equal timestamps use a one-second floor.
+By default, anything faster than 900 km/h, the cruising speed of an airliner, is impossible. Set `MaxSpeedKMH: 1000` to change that.
 
 ### Ignoring short distances
 
