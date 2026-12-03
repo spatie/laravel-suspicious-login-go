@@ -36,6 +36,10 @@ attempt, err := suspiciouslogin.RecordSuccessfulLogin(r, user, suspiciouslogin.L
     Guard: "api",
     Properties: map[string]any{"token_name": "mobile"},
 })
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(map[string]any{"requires_verification": attempt.IsSuspicious()})
 ```
 
 Explicit properties merge with the callback's properties. When both set the same key, the explicit value wins.

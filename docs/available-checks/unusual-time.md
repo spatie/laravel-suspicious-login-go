@@ -19,7 +19,9 @@ Time of day is a weak signal, so keep its score low.
 
 ```go
 zone, err := time.LoadLocation("Europe/Brussels")
-// Handle err when loading your application configuration.
+if err != nil {
+    return err
+}
 check := suspiciouslogin.UnusualTimeCheck{
     Score: 15, MinimumLogins: 20, ToleranceHours: 3, Timezone: zone,
 }

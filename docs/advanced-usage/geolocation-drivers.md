@@ -54,7 +54,9 @@ Lookups against a local GeoLite2 City or GeoIP2 City database don't leave your s
 
 ```go
 driver, err := suspiciouslogin.OpenMaxMind("storage/app/geoip/GeoLite2-City.mmdb")
-// Stop startup on err. Keep driver open while the application runs.
+if err != nil {
+    return err
+}
 cfg.Geolocation = driver
 ```
 

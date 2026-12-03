@@ -57,9 +57,13 @@ Pass your saved user model directly when recording a token login:
 
 ```go
 attempt, err := suspiciouslogin.RecordSuccessfulLogin(r, user, suspiciouslogin.LoginOptions{Guard: "api"})
+if err != nil {
+    return web.Fail(err)
+}
+return web.JSON(map[string]any{"requires_verification": attempt.IsSuspicious()})
 ```
 
-Check the error before issuing credentials. Identity comes from the model's primary key and morph name. `Authenticator` uses the same defaults without an `Identify` callback. Login history uses native `morph_many` and `morph_to` relationship fields loaded with `model.Load`. See [working with login attempts](https://spatie.be/docs/laravel-suspicious-login-go/v1/basic-usage/working-with-login-attempts) for model declarations and migration notes for v0.1.1.
+This snippet belongs in a Laravel Go handler, with `go.laravel.com/web` imported and `user` pointing to your saved model after credential validation. It returns the assessment, not a token. Issue credentials only after recording succeeds and your application's verification policy allows it. Identity comes from the model's primary key and morph name. `Authenticator` uses the same defaults without an `Identify` callback. Login history uses native `morph_many` and `morph_to` relationship fields loaded with `model.Load`. See [working with login attempts](https://spatie.be/docs/laravel-suspicious-login-go/v1/basic-usage/working-with-login-attempts) for model declarations and migration notes for v0.1.1.
 
 The default preset notifies medium and high risk logins but never blocks. Location lookups send public IP addresses to ipinfo.io by default. Set `cfg.Geolocation = suspiciouslogin.NullGeolocation{}` to disable new lookups.
 
