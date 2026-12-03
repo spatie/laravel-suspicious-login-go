@@ -32,8 +32,7 @@ The callback runs while the attempt is being built, before preset selection and 
 ## Passing properties when recording manually
 
 ```go
-attempt, err := suspiciouslogin.From(r).RecordSuccessfulLogin(r, suspiciouslogin.Login{
-    User: suspiciouslogin.User{Type: "users", ID: userID},
+attempt, err := suspiciouslogin.RecordSuccessfulLogin(r, user, suspiciouslogin.LoginOptions{
     Guard: "api",
     Properties: map[string]any{"token_name": "mobile"},
 })

@@ -38,8 +38,6 @@ Laravel Go v0.1.0 has no login events. Call `Authenticator.Attempt` instead of `
 
 ```go
 import (
-    "strconv"
-
     "github.com/spatie/laravel-suspicious-login-go"
     "go.laravel.com/auth"
     "go.laravel.com/web"
@@ -50,9 +48,6 @@ import (
 func authenticate(r *web.Request, email, password string, remember bool) *web.Response {
     login := suspiciouslogin.Authenticator[models.User]{
         Users: auth.ModelUsers[models.User]{},
-        Identify: func(user *models.User) suspiciouslogin.User {
-            return suspiciouslogin.User{Type: "users", ID: strconv.FormatInt(user.ID, 10)}
-        },
         Guard: "web",
     }
     if err := login.Attempt(r, email, password, remember); err != nil {
@@ -62,7 +57,7 @@ func authenticate(r *web.Request, email, password string, remember bool) *web.Re
 }
 ```
 
-Use the same user provider in `Users` as the host's auth configuration. `Identify` supplies a stable model type and string ID for history and email lookup. For an already validated user, call `login.Login(r, user, remember)`. The guard string is stored as metadata, not used to select another Go guard. Set `ErrorKey` when invalid credentials should attach to a field other than `email`. Keep login rate limiting and normal input validation in your application.
+Use the same user provider in `Users` as the host's auth configuration. The helper derives identity from the model's primary key and `model.MorphName`, not its route key. Set `Identify` only for a custom non-model provider or to preserve an existing identity mapping. For an already validated user, call `login.Login(r, user, remember)`. The guard string is stored as metadata, not used to select another Go guard. Set `ErrorKey` when invalid credentials should attach to a field other than `email`. Keep login rate limiting and normal input validation in your application.
 
 ## What happens at login
 

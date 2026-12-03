@@ -6,9 +6,7 @@ weight: 6
 For session logins, use `Authenticator.Attempt` or `.Login`. For a flow that issues API tokens, record the login yourself after credential validation and before issuing the token:
 
 ```go
-s := suspiciouslogin.From(r)
-input := suspiciouslogin.Login{User: suspiciouslogin.User{Type: "users", ID: userID}, Guard: "api"}
-attempt, err := s.RecordSuccessfulLogin(r, input)
+attempt, err := suspiciouslogin.RecordSuccessfulLogin(r, user, suspiciouslogin.LoginOptions{Guard: "api"})
 if err != nil {
     return web.Fail(err)
 }
@@ -17,9 +15,9 @@ if attempt.IsSuspicious() {
 }
 ```
 
-On credential failure, call `s.RecordFailedLogin(r, input, identifier)` instead. For an unknown account, pass an empty `User`. Never pass the password. Propagate recording errors and return your application's authentication failure response.
+`user` is a pointer to your saved user model. On credential failure, call `suspiciouslogin.RecordFailedLogin(r, user, identifier, suspiciouslogin.LoginOptions{Guard: "api"})`. For an unknown account, pass a typed nil pointer, such as `(*models.User)(nil)`. Never pass the password. Propagate recording errors and return your application's authentication failure response.
 
-Both methods take the request explicitly and accept `Login.Properties`. Successful recording chooses the preset, locates, assesses, persists, dispatches events and runs actions. `NonePreset` records without lookups or assessment.
+Both functions take the request explicitly and accept `LoginOptions.Properties`. They derive the user's morph name and primary key using native model metadata and reject unsaved models. Successful recording chooses the preset, locates, assesses, persists, dispatches events and runs actions. `NonePreset` records without lookups or assessment. Low-level service methods accepting `Login` remain available for custom non-model providers.
 
 For token authentication, use actions that support your flow and reject issuance on any returned error. `Guard` only records a name. The default `BlockLoginAction` logs out a session and does not revoke API tokens. Supply its `Logout` callback or write a custom action to clean up stateless credentials. Do not combine manual recording and the session helper for the same login.
 

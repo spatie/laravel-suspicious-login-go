@@ -22,15 +22,52 @@ Every login and failed login is stored as a `LoginAttempt`. Use these records to
 | `Properties` | Nullable `*db.JSON[map[string]any]` with custom properties |
 | `CreatedAt` | Attempt timestamp |
 
-`attempt.User()` returns the stable `User` reference, not a lazy-loaded account. Resolve your own model when needed. JSON column wrappers serialize directly as their contained values.
+`attempt.UserReference()` returns the stored type and ID for low-level adapters. `attempt.User` is a native `morph_to` relationship, loaded explicitly with `model.Load`. JSON column wrappers serialize directly as their contained values.
+
+## Declare relationships on your user model
+
+Add a plain relationship field to your application model:
+
+```go
+type User struct {
+    ID            int64                         `json:"id"`
+    Email         string                        `json:"email"`
+    Password      string                        `json:"-"`
+    RememberToken *string                       `json:"-"`
+    LoginAttempts []suspiciouslogin.LoginAttempt `json:"login_attempts,omitzero" model:"morph_many,name=user"`
+}
+```
+
+Register the user model for inverse loading in `bootstrap/app.go`:
+
+```go
+Morphs: []any{models.User{}},
+```
+
+Load history or the account through the native model API:
+
+```go
+if err := model.Load(ctx, &user, "login_attempts"); err != nil {
+    return err
+}
+if err := model.Load(ctx, &attempt, "user"); err != nil {
+    return err
+}
+account, ok := attempt.User.(*models.User)
+```
+
+The inverse field accepts any model registered in `Morphs`, because applications own their user types. Check its concrete type before using it. Never serialize password or remember-token fields. For attempts without an account, such as unknown failed identifiers, use `UserReference` instead of loading the inverse relationship.
+
+## Upgrading from v0.1.0
+
+Replace `attempt.User()` calls with `attempt.UserReference()`. The name `User` now belongs to the relationship field. `Authenticator.Identify` is optional, and new model-first recording functions accept saved models. Native morph names use the model type, not its table name. Preserve any previously stored discriminator with `MorphName()`, for example `func (User) MorphName() string { return "users" }`. No database schema change is needed.
 
 ## Inspecting scores and reasons
 
 For the default model, query with Laravel's native model API:
 
 ```go
-attempts, err := model.Query[suspiciouslogin.LoginAttempt]().
-    WhereEq("user_type", "users").WhereEq("user_id", userID).
+attempts, err := model.Related[suspiciouslogin.LoginAttempt](&user, "login_attempts").
     Latest("created_at").OrderByDesc("id").Limit(10).Get(ctx)
 ```
 
@@ -38,7 +75,7 @@ Check `err` before displaying results. `IsSuspicious()` is true for medium and h
 
 ## Showing users their recent logins
 
-Add `WhereEq("successful", true)` to the query above. Add `WhereEq("blocked", false)` when you only want trusted logins. Always scope both user type and ID before displaying history to a user.
+Add `WhereEq("successful", true)` to the query above. Add `WhereEq("blocked", false)` when you only want trusted logins. The relationship scopes both user type and ID. Authorize access to the user model before displaying its history.
 
 ## Useful methods and queries
 

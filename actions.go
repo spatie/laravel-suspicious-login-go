@@ -19,7 +19,7 @@ func (NotifyUserAction) Execute(ctx context.Context, s *Service, a *LoginAttempt
 	if s.Config.Email == nil {
 		return nil
 	}
-	address, err := s.Config.Email(ctx, a.User())
+	address, err := s.Config.Email(ctx, a.UserReference())
 	if err != nil || address == "" {
 		return err
 	}

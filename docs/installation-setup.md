@@ -6,7 +6,7 @@ weight: 4
 You can install the package with Go:
 
 ```sh
-go get github.com/spatie/laravel-suspicious-login-go@v0.1.0
+go get github.com/spatie/laravel-suspicious-login-go@v0.1.1
 ```
 
 ## Register the package
@@ -30,7 +30,7 @@ func Options() laravel.Options {
         Packages: []laravel.Package{
             suspiciouslogin.New(func(cfg *suspiciouslogin.Config) {
                 cfg.Email = func(ctx context.Context, user suspiciouslogin.User) (string, error) {
-                    if user.Type != "users" || user.ID == "" {
+                    if user.Type != model.MorphName[models.User]() || user.ID == "" {
                         return "", nil
                     }
                     account, err := model.Find[models.User](ctx, user.ID)
@@ -46,6 +46,8 @@ func Options() laravel.Options {
 ```
 
 `models.User` is your application's user type. `Email` resolves the current recipient, skipping deleted users and empty addresses. Without this callback, `NotifyUserAction` has no recipient and sends nothing.
+
+Native identity defaults to `model.MorphName[models.User]()`, usually `"user"`, not the table name. To keep existing rows that use `"users"`, declare `func (User) MorphName() string { return "users" }` on your model. Keep the same alias in custom stores and email resolvers.
 
 ## Create the migration
 

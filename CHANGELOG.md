@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Record logins with saved user models and native primary-key and morph-name metadata.
+- Default session authentication helpers to model identity without requiring an `Identify` callback.
+- Add native user and login-attempt relationships, with integration coverage for `model.Load` in both directions.
+- Rename `LoginAttempt.User()` to `UserReference()` so `User` can be a native relationship field. Existing custom morph aliases remain configurable.
+
 ## 0.1.0
 
 Initial Go port of `spatie/laravel-suspicious-login` for Laravel Go v0.1.0.

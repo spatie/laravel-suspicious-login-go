@@ -19,7 +19,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.1.0`.
 
 ```sh
-go get github.com/spatie/laravel-suspicious-login-go@v0.1.0
+go get github.com/spatie/laravel-suspicious-login-go@v0.1.1
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
@@ -52,6 +52,14 @@ preset.OnHigh = []suspiciouslogin.Action{
 Set `cfg.Preset = preset` in a callback passed to `New`. Checks, actions, presets, storage, fingerprinting, geolocation, reputation and mailables are replaceable.
 
 Laravel Go v0.1.0 does not emit authentication events. Use the package's `Authenticator[User].Attempt` or `.Login` in your session login handler instead of `auth.Attempt` or `auth.Login`. For token flows, record the login explicitly before issuing a token. Do not combine the helper and manual recording for the same login.
+
+Pass your saved user model directly when recording a token login:
+
+```go
+attempt, err := suspiciouslogin.RecordSuccessfulLogin(r, user, suspiciouslogin.LoginOptions{Guard: "api"})
+```
+
+Check the error before issuing credentials. Identity comes from the model's primary key and morph name. `Authenticator` uses the same defaults without an `Identify` callback. Login history uses native `morph_many` and `morph_to` relationship fields loaded with `model.Load`. See [working with login attempts](https://spatie.be/docs/laravel-suspicious-login-go/v1/basic-usage/working-with-login-attempts) for model declarations and migration notes for v0.1.1.
 
 The default preset notifies medium and high risk logins but never blocks. Location lookups send public IP addresses to ipinfo.io by default. Set `cfg.Geolocation = suspiciouslogin.NullGeolocation{}` to disable new lookups.
 

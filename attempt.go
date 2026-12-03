@@ -53,11 +53,13 @@ type LoginAttempt struct {
 	Reasons           *db.JSON[[]Reason]       `json:"reasons"`
 	Properties        *db.JSON[map[string]any] `json:"properties"`
 	CreatedAt         time.Time                `json:"created_at"`
+	User              any                      `json:"user,omitzero" model:"morph_to"`
 }
 
 func (LoginAttempt) TableName() string { return "login_attempts" }
 
-func (a LoginAttempt) User() User { return User{Type: a.UserType, ID: a.UserID} }
+// UserReference returns the stored identity without loading the User relationship.
+func (a LoginAttempt) UserReference() User { return User{Type: a.UserType, ID: a.UserID} }
 
 func (a LoginAttempt) IsSuspicious() bool {
 	return a.RiskLevel != nil && *a.RiskLevel != Low

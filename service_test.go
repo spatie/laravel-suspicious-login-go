@@ -31,14 +31,17 @@ import (
 )
 
 type account struct {
-	ID            int64   `json:"id"`
-	Email         string  `json:"email"`
-	Password      string  `json:"-"`
-	RememberToken *string `json:"-"`
+	ID            int64             `json:"id"`
+	Email         string            `json:"email"`
+	Password      string            `json:"-"`
+	RememberToken *string           `json:"-"`
+	LoginAttempts []sl.LoginAttempt `json:"login_attempts,omitzero" model:"morph_many,name=user"`
 }
 
-func (account) TableName() string { return "users" }
-func identity(u *account) sl.User { return sl.User{Type: "users", ID: strconv.FormatInt(u.ID, 10)} }
+func (account) TableName() string    { return "users" }
+func (account) MorphName() string    { return "users" }
+func (account) RouteKeyName() string { return "email" }
+func identity(u *account) sl.User    { return sl.User{Type: "users", ID: strconv.FormatInt(u.ID, 10)} }
 
 func app(t *testing.T, changes ...func(*sl.Config)) *laraveltest.Client {
 	t.Helper()
@@ -59,6 +62,7 @@ func app(t *testing.T, changes ...func(*sl.Config)) *laraveltest.Client {
 	settings = append(settings, changes...)
 	return laraveltest.New(t, laravel.Options{
 		Drivers:  []db.Driver{sqlite.Driver},
+		Morphs:   []any{account{}},
 		Packages: []laravel.Package{sl.New(settings...)},
 		Migrations: []db.Migration{
 			{Name: "create_attempts", Run: sl.CreateTable},
@@ -84,7 +88,7 @@ func app(t *testing.T, changes ...func(*sl.Config)) *laraveltest.Client {
 				if err := r.BindInto(&form); err != nil {
 					return web.Fail(err)
 				}
-				authenticator := sl.Authenticator[account]{Users: auth.ModelUsers[account]{}, Identify: identity, Guard: "web"}
+				authenticator := sl.Authenticator[account]{Users: auth.ModelUsers[account]{}, Guard: "web"}
 				if err := authenticator.Attempt(r, form.Email, form.Password, form.Remember); err != nil {
 					return web.Fail(err)
 				}
@@ -133,6 +137,45 @@ func latest(t *testing.T, c *laraveltest.Client) sl.LoginAttempt {
 
 func login(c *laraveltest.Client, u account, password, agent string) {
 	c.WithHeader("User-Agent", agent).PostJSON("/login", map[string]any{"email": u.Email, "password": password}).AssertOK()
+}
+
+func TestModelRecordingUsesPrimaryKeyMorphNameAndNativeRelationships(t *testing.T) {
+	c := app(t, func(c *sl.Config) { c.Preset = sl.NonePreset() })
+	u := user(t, c)
+	r := web.NewRequest(httptest.NewRequest("POST", "/token", nil)).WithContext(c.Context())
+	attempt, err := sl.RecordSuccessfulLogin(r, &u, sl.LoginOptions{Guard: "api", Properties: map[string]any{"tenant": "one"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if attempt.UserType != "users" || attempt.UserID != strconv.FormatInt(u.ID, 10) || attempt.Guard != "api" || attempt.Property("tenant", nil) != "one" {
+		t.Fatalf("wrong model identity or metadata: %+v", attempt)
+	}
+	if _, err := sl.RecordFailedLogin(r, &u, u.Email, sl.LoginOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sl.RecordFailedLogin[account](r, nil, "unknown@example.com", sl.LoginOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Load(c.Context(), &u, "login_attempts"); err != nil {
+		t.Fatal(err)
+	}
+	if len(u.LoginAttempts) != 2 {
+		t.Fatalf("expected only this user's two attempts, got %+v", u.LoginAttempts)
+	}
+	if err := model.Load(c.Context(), attempt, "user"); err != nil {
+		t.Fatal(err)
+	}
+	if loaded, ok := attempt.User.(*account); !ok || loaded.ID != u.ID {
+		t.Fatalf("wrong loaded user: %+v", attempt.User)
+	}
+	for _, invalid := range []*account{nil, {Email: "unsaved@example.com"}} {
+		if _, err := sl.RecordSuccessfulLogin(r, invalid, sl.LoginOptions{}); err == nil {
+			t.Fatal("accepted an unsaved user")
+		}
+	}
+	if _, err := sl.RecordFailedLogin(r, &account{}, "unsaved@example.com", sl.LoginOptions{}); err == nil {
+		t.Fatal("accepted an unsaved failed-login user")
+	}
 }
 
 func TestLoginHistoryScoringAndQueuedNotification(t *testing.T) {
@@ -373,7 +416,7 @@ func (auditStore) History(ctx context.Context, a *sl.LoginAttempt) ([]sl.LoginAt
 	rows, err := model.Query[auditRecord]().WhereLe("created_at", a.CreatedAt).WhereNe("id", a.ID).Latest("created_at").OrderByDesc("id").Get(ctx)
 	var history []sl.LoginAttempt
 	for _, row := range rows {
-		if row.Attempt.V.User() == a.User() {
+		if row.Attempt.V.UserReference() == a.UserReference() {
 			history = append(history, row.Attempt.V)
 		}
 	}
