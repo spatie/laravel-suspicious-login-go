@@ -43,6 +43,15 @@ func (account) MorphName() string    { return "users" }
 func (account) RouteKeyName() string { return "email" }
 func identity(u *account) sl.User    { return sl.User{Type: "users", ID: strconv.FormatInt(u.ID, 10)} }
 
+func (u account) AuthIdentifier() string { return strconv.FormatInt(u.ID, 10) }
+func (u account) AuthPassword() string   { return u.Password }
+func (u account) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+	return *u.RememberToken
+}
+
 func app(t *testing.T, changes ...func(*sl.Config)) *laraveltest.Client {
 	t.Helper()
 	settings := []func(*sl.Config){func(c *sl.Config) {

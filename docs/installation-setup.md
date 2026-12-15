@@ -6,7 +6,7 @@ weight: 4
 You can install the package with Go:
 
 ```sh
-go get github.com/spatie/laravel-suspicious-login-go@v0.1.1
+go get github.com/spatie/laravel-suspicious-login-go@v0.1.2
 ```
 
 ## Register the package
@@ -77,7 +77,9 @@ Middleware: func(m *laravel.Middleware, _ *config.Config) {
 
 Import `go.laravel.com/auth` and `go.laravel.com/config` for this callback. Do not add the device cookie to encryption exceptions or install `DeviceCookie` globally. Configure trusted proxies correctly when HTTPS terminates at a proxy. Stateless apps can [choose user-agent fingerprinting](/docs/laravel-suspicious-login-go/v1/advanced-usage/device-fingerprints) instead.
 
-Laravel Go v0.1.0 emits no authentication events. Replace session calls to `auth.Attempt` and `auth.Login` with the package's `Authenticator` helpers. See [getting started](/docs/laravel-suspicious-login-go/v1/basic-usage/getting-started) for the handler. Restored remember-me sessions are not new logins and are not recorded.
+Your user type must implement Laravel Go v0.3's `auth.Authenticatable` with value-receiver methods `AuthIdentifier() string`, `AuthPassword() string` and `AuthRememberToken() string`. Return the password hash from `AuthPassword` and an empty string when there is no remember token. Keep `AuthIdentifier` equal to the previous textual ID to preserve existing sessions and remember cookies. Follow the framework's version-matched `docs/upgrade.md` for the full user-model migration.
+
+Laravel Go emits no authentication events. Replace session calls to `auth.Attempt` and `auth.Login` with the package's `Authenticator` helpers. See [getting started](/docs/laravel-suspicious-login-go/v1/basic-usage/getting-started) for the handler. Restored remember-me sessions are not new logins and are not recorded.
 
 ## The config
 

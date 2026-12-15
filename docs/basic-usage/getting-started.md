@@ -34,7 +34,7 @@ cfg.Preset = loginPreset()
 
 ## Wire the login handler
 
-Laravel Go v0.1.0 has no login events. Call `Authenticator.Attempt` instead of `auth.Attempt` in your existing handler after validating the input:
+Laravel Go has no login events. Call `Authenticator.Attempt` instead of `auth.Attempt` in your existing handler after validating the input. `models.User` must implement `auth.Authenticatable` as described in [installation](/docs/laravel-suspicious-login-go/v1/installation-setup):
 
 ```go
 import (

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Support Laravel Go v0.3.0 and require it as the minimum framework version.
+- Constrain `Authenticator` users to `auth.Authenticatable`. User models must implement `AuthIdentifier`, `AuthPassword` and `AuthRememberToken` with value receivers. Keep the identifier text unchanged to preserve sessions and remember cookies.
+
 ## 0.1.1
 
 - Record logins with saved user models and native primary-key and morph-name metadata.
