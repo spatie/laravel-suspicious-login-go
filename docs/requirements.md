@@ -3,7 +3,7 @@ title: Requirements
 weight: 3
 ---
 
-This package requires Go 1.27+ and Laravel Go `go.laravel.com v0.3.0` or newer.
+This package requires Go 1.27+ and Laravel Go `go.laravel.com v0.4.0` or newer.
 
 Login attempts are stored with JSON columns. Use a database supported by Laravel Go and register its native driver in your application. The integration tests use real SQLite.
 
