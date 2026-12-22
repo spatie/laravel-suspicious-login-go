@@ -447,7 +447,7 @@ func (auditStore) Prune(ctx context.Context, before time.Time) (int64, error) {
 
 type customMail struct{ AttemptID int64 }
 
-func (m customMail) Build() mail.Message {
+func (m customMail) Build(_ context.Context) mail.Message {
 	return mail.Message{Subject: fmt.Sprintf("Verify login %d", m.AttemptID), Text: "Was this you?"}
 }
 

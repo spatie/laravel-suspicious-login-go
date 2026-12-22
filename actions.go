@@ -78,7 +78,7 @@ type SuspiciousLoginMail struct {
 	AppName string
 }
 
-func (m SuspiciousLoginMail) Build() mail.Message {
+func (m SuspiciousLoginMail) Build(_ context.Context) mail.Message {
 	a := m.Attempt
 	place := "Unknown"
 	if a.CountryCode != "" {

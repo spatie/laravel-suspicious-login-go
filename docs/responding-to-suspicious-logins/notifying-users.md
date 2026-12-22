@@ -25,8 +25,8 @@ Keep the default body while changing its subject:
 ```go
 type LoginAlert struct{ Attempt suspiciouslogin.LoginAttempt }
 
-func (m LoginAlert) Build() mail.Message {
-    message := (suspiciouslogin.SuspiciousLoginMail{Attempt: m.Attempt, AppName: "My app"}).Build()
+func (m LoginAlert) Build(ctx context.Context) mail.Message {
+    message := (suspiciouslogin.SuspiciousLoginMail{Attempt: m.Attempt, AppName: "My app"}).Build(ctx)
     message.Subject = "Was this you?"
     return message
 }
@@ -42,7 +42,7 @@ cfg.Mailable = func(ctx context.Context, a suspiciouslogin.LoginAttempt) mail.Ma
 
 ## Using your own mailable
 
-Implement `Build() mail.Message` and return your own subject and `Text`, `HTML` or `View` with `Data`. Import `go.laravel.com/mail`. Let the view escape user agents and custom reasons. The default uses plain text to avoid HTML injection.
+Implement `Build(ctx context.Context) mail.Message` and return your own subject and `Text`, `HTML` or `View` with `Data`. Import `"context"` and `"go.laravel.com/mail"`. Pass `ctx` when calling the default mailable's `Build` method. Let the view escape user agents and custom reasons. The default uses plain text to avoid HTML injection.
 
 Set `Mailer`, `QueueConnection` and `Queue` in package config to choose delivery destinations. Laravel serializes the built email for its worker, so there is no package-specific job class to override or register. The factory need not be serialized. To send synchronously instead, replace this action with an `ActionFunc` that calls native `mail.To(...).Send`.
 

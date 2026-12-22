@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/oschwald/geoip2-golang v1.13.0
-	go.laravel.com v0.4.0
+	go.laravel.com v0.5.0
 )
 
 require (
