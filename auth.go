@@ -52,8 +52,8 @@ func modelUser[M any](user *M) (User, error) {
 	return User{Type: model.MorphName[M](), ID: fmt.Sprint(key)}, nil
 }
 
-// Authenticator wraps native authentication because Laravel Go emits no
-// login or failed-login events. Use these helpers instead of auth.Attempt/Login.
+// Authenticator wraps native authentication to record and assess login history.
+// Use these helpers instead of auth.Attempt/Login to enable package recording.
 // Users must be the same provider configured on the host application.
 type Authenticator[U auth.Authenticatable] struct {
 	Users auth.Users[U]

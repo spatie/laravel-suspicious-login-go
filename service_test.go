@@ -204,6 +204,9 @@ func TestLoginHistoryScoringAndQueuedNotification(t *testing.T) {
 	if failed.Successful || failed.RiskScore != nil || failed.Identifier == nil || strings.Contains(string(encoded), "wrong-secret") {
 		t.Fatalf("failed login: %s", encoded)
 	}
+	c.PostJSON("/login", map[string]any{"email": u.Email, "password": "password"}).AssertStatus(429)
+	c.AssertDatabaseCount("login_attempts", 6)
+	c.Travel(time.Minute)
 	login(c, u, "password", "OtherBrowser/2.0")
 	a := latest(t, c)
 	if *a.RiskScore != 55 || *a.RiskLevel != sl.Medium || len(a.Reasons.V) != 2 {

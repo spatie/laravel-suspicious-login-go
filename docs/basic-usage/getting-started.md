@@ -34,7 +34,7 @@ cfg.Preset = loginPreset()
 
 ## Wire the login handler
 
-Laravel Go has no login events. Call `Authenticator.Attempt` instead of `auth.Attempt` in your existing handler after validating the input. `models.User` must implement `auth.Authenticatable` as described in [installation](/docs/laravel-suspicious-login-go/v1/installation-setup):
+Laravel Go's authentication events do not record this package's login history automatically. Call `Authenticator.Attempt` instead of `auth.Attempt` in your existing handler after validating the input. `models.User` must implement `auth.Authenticatable` as described in [installation](/docs/laravel-suspicious-login-go/v1/installation-setup):
 
 ```go
 import (
@@ -57,7 +57,7 @@ func authenticate(r *web.Request, email, password string, remember bool) *web.Re
 }
 ```
 
-Use the same user provider in `Users` as the host's auth configuration. The helper derives identity from the model's primary key and `model.MorphName`, not its route key. Set `Identify` only for a custom non-model provider or to preserve an existing identity mapping. For an already validated user, call `login.Login(r, user, remember)`. The guard string is stored as metadata, not used to select another Go guard. Set `ErrorKey` when invalid credentials should attach to a field other than `email`. Keep login rate limiting and normal input validation in your application.
+Use the same user provider in `Users` as the host's auth configuration. The helper derives identity from the model's primary key and `model.MorphName`, not its route key. Set `Identify` only for a custom non-model provider or to preserve an existing identity mapping. For an already validated user, call `login.Login(r, user, remember)`. The guard string is stored as metadata, not used to select another Go guard. Set `ErrorKey` when invalid credentials should attach to a field other than `email`. Keep normal input validation in your application. `Authenticator.Attempt` inherits Laravel's five-attempts-per-minute limit for each login and client network, so remove duplicate application throttles. Throttled JSON requests receive HTTP 429 and are not recorded or risk-scored.
 
 ## What happens at login
 

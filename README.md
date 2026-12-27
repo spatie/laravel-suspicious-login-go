@@ -53,7 +53,7 @@ preset.OnHigh = []suspiciouslogin.Action{
 
 Set `cfg.Preset = preset` in a callback passed to `New`. Checks, actions, presets, storage, fingerprinting, geolocation, reputation and mailables are replaceable.
 
-Laravel Go does not emit authentication events. Use the package's `Authenticator[User].Attempt` or `.Login` in your session login handler instead of `auth.Attempt` or `auth.Login`. Your user type must implement `auth.Authenticatable` with value-receiver methods `AuthIdentifier() string`, `AuthPassword() string` and `AuthRememberToken() string`. Keep the identifier text unchanged when upgrading so existing sessions still match. For token flows, record the login explicitly before issuing a token. Do not combine the helper and manual recording for the same login.
+Laravel Go's authentication events do not record this package's login history automatically. Use the package's `Authenticator[User].Attempt` or `.Login` in your session login handler instead of `auth.Attempt` or `auth.Login`. Your user type must implement `auth.Authenticatable` with value-receiver methods `AuthIdentifier() string`, `AuthPassword() string` and `AuthRememberToken() string`. Keep the identifier text unchanged when upgrading so existing sessions still match. For token flows, record the login explicitly before issuing a token. Do not combine the helper and manual recording for the same login.
 
 Pass your saved user model directly when recording a token login:
 

@@ -5,7 +5,7 @@ weight: 4
 
 ## Upgrading to v0.1.5
 
-Upgrade Laravel Go to v0.7.0 with this package. Apply the [v0.6 and v0.7 migration steps](https://github.com/laravel/go-framework/blob/v0.7.0/docs/upgrade.md) in order. Check inferred table and resource parameter names, custom commands and jobs, and decimal comparisons before deploying. Laravel now throttles `auth.Attempt` and `auth.Validate` automatically. Remove duplicate application throttles and expect HTTP 429 for throttled JSON logins.
+Upgrade Laravel Go to v0.7.0 with this package. Apply the [v0.6 and v0.7 migration steps](https://github.com/laravel/go-framework/blob/v0.7.0/docs/upgrade.md) in order. Check inferred table and resource parameter names, custom commands and jobs, and decimal comparisons before deploying. Laravel now throttles `auth.Attempt` and `auth.Validate` automatically. `Authenticator.Attempt` inherits the five-attempts-per-minute limit for each login and client network. Remove duplicate application throttles and expect HTTP 429 for throttled JSON logins. Throttled requests do not check a password or add a login-history record.
 
 You can install the package with Go:
 
@@ -83,7 +83,7 @@ Import `go.laravel.com/auth` and `go.laravel.com/config` for this callback. Do n
 
 Your user type must implement Laravel Go v0.3's `auth.Authenticatable` with value-receiver methods `AuthIdentifier() string`, `AuthPassword() string` and `AuthRememberToken() string`. Return the password hash from `AuthPassword` and an empty string when there is no remember token. Keep `AuthIdentifier` equal to the previous textual ID to preserve existing sessions and remember cookies. Follow the framework's version-matched `docs/upgrade.md` for the full user-model migration.
 
-Laravel Go emits no authentication events. Replace session calls to `auth.Attempt` and `auth.Login` with the package's `Authenticator` helpers. See [getting started](/docs/laravel-suspicious-login-go/v1/basic-usage/getting-started) for the handler. Restored remember-me sessions are not new logins and are not recorded.
+Laravel Go's authentication events do not record this package's login history automatically. Replace session calls to `auth.Attempt` and `auth.Login` with the package's `Authenticator` helpers. See [getting started](/docs/laravel-suspicious-login-go/v1/basic-usage/getting-started) for the handler. Restored remember-me sessions are not new logins and are not recorded.
 
 ## The config
 
