@@ -3,7 +3,7 @@ title: Requirements
 weight: 3
 ---
 
-This package requires Go 1.27+ and Laravel Go `go.laravel.com v0.5.0` or newer.
+This package requires Go 1.27+ and Laravel Go `go.laravel.com v0.7.0` or newer.
 
 ## Upgrading to v0.1.4
 

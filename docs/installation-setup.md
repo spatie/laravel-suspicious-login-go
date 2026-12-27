@@ -3,10 +3,14 @@ title: Installation & setup
 weight: 4
 ---
 
+## Upgrading to v0.1.5
+
+Upgrade Laravel Go to v0.7.0 with this package. Apply the [v0.6 and v0.7 migration steps](https://github.com/laravel/go-framework/blob/v0.7.0/docs/upgrade.md) in order. Check inferred table and resource parameter names, custom commands and jobs, and decimal comparisons before deploying. Laravel now throttles `auth.Attempt` and `auth.Validate` automatically. Remove duplicate application throttles and expect HTTP 429 for throttled JSON logins.
+
 You can install the package with Go:
 
 ```sh
-go get github.com/spatie/laravel-suspicious-login-go@v0.1.4
+go get github.com/spatie/laravel-suspicious-login-go@v0.1.5
 ```
 
 ## Register the package
